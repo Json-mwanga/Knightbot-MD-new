@@ -33,7 +33,8 @@ async function updateViaGit() {
     const commits = alreadyUpToDate ? '' : await run(`git log --pretty=format:"%h %s (%an)" ${oldRev}..${newRev}`).catch(() => '');
     const files = alreadyUpToDate ? '' : await run(`git diff --name-status ${oldRev} ${newRev}`).catch(() => '');
     await run(`git reset --hard ${newRev}`);
-    await run('git clean -fd');
+    // Never delete login session, secrets or installed packages
+    await run('git clean -fd -e session -e .env -e node_modules -e baileys_store.json');
     return { oldRev, newRev, alreadyUpToDate, commits, files };
 }
 
