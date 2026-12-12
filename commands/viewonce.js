@@ -19,10 +19,17 @@ async function viewonceCommand(sock, chatId, message) {
     }
 
     const media = quoted[`${type}Message`];
-    const stream = await downloadContentFromMessage(media, type);
-    const chunks = [];
-    for await (const chunk of stream) chunks.push(chunk);
-    const buffer = Buffer.concat(chunks);
+    let buffer;
+    try {
+        const stream = await downloadContentFromMessage(media, type);
+        const chunks = [];
+        for await (const chunk of stream) chunks.push(chunk);
+        buffer = Buffer.concat(chunks);
+    } catch (error) {
+        console.error('.vv download failed:', error);
+        await sock.sendMessage(chatId, { text: `❌ Could not download this view-once: ${error.message}` }, { quoted: message });
+        return;
+    }
 
     // Tell the sender. If this fails, the error stops the save.
     const sender = context.participant;
